@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Strategy: World Conquest</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f1c40f;
+            --text: #333;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --border: #dee2e6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 2rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Country Selection Screen */
+        #country-selection {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .country-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+        }
+
+        .country-card {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .country-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+
+        .country-card.selected {
+            border-color: var(--success);
+            background: #e8f5e9;
+        }
+
+        .country-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .country-flag {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .country-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .stat-label {
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        /* Game Screen */
+        #game-screen {
+            display: none;
+            gap: 2rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Side Panels */
+        .panel {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .panel h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Main Game Area */
+        .main-content {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .turn-info {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .country-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .country-badge {
+            background: var(--secondary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Action Buttons */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-btn {
+            background: white;
+            border: 2px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            border-color: var(--secondary);
+            background: #f0f8ff;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #dee2e6;
+        }
+
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-title {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .action-desc {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Event System */
+        .event-panel {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .event-title {
+            color: #856404;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .event-text {
+            color: #856404;
+        }
+
+        .event-btns {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn-primary { background: var(--secondary); }
+        .btn-success { background: var(--success); }
+        .btn-warning { background: var(--warning); color: #333; }
+        .btn-danger { background: var(--accent); }
+
+        /* Progress Bars */
+        .progress-container {
+            background: #ecf0f1;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--secondary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stability-bar { background: var(--success); }
+        .military-bar { background: var(--accent); }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .modal h2 { margin-bottom: 1rem; }
+        .modal p { margin-bottom: 2rem; }
+
+        /* Alerts */
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--success);
+            margin-right: 0.5rem;
+        }
+
+        .status-warning { background: var(--warning); }
+        .status-danger { background: var(--accent); }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌍 Global Strategy</h1>
+        <p class="subtitle">Build your empire. Manage your nation. Conquer the world.</p>
+    </header>
+
+    <div class="container">
+        <!-- Country Selection Screen -->
+        <div id="country-selection">
+            <h2>Choose Your Nation</h2>
+            <div class="country-grid" id="country-grid">
+                <!-- Countries will be generated here -->
+            </div>
+            <button class="btn" id="start-game-btn" disabled>Start Game</button>
+        </div>
+
+        <!-- Main Game Screen -->
+        <div id="game-screen">
+            <div class="dashboard">
+                <!-- Left Panel: Country Stats -->
+                <div class="panel">
+                    <h2>📊 National Statistics</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="display-population">0</div>
+                            <div class="stat-label">Population</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="display-gdp">$0B</div>
+                            <div class="stat-label">GDP</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="display-treasury">$0B</div>
+                            <div class="stat-label">Treasury</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="display-military">0</div>
+                            <div class="stat-label">Military</div>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 1.5rem; margin-bottom: 1rem;">Stability</h3>
+                    <div class="progress-container">
+                        <div class="progress-bar stability-bar" id="stability-bar" style="width: 50%"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+                        <span style="color: #666;">Unstable</span>
+                        <span style="color: #666;">Stable</span>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="main-content">
+                    <div class="game-header">
+                        <div class="turn-info">
+                            <span id="current-year">Year: 1936</span>
+                            <div style="font-size: 1rem; color: #666; margin-top: 0.25rem;">
+                                Next Turn: <span id="next-turn-timer">3.0s</span>
+                            </div>
+                        </div>
+                        <div class="country-info">
+                            <div class="status-indicator" id="stability-indicator"></div>
+                            <div class="country-badge" id="player-country-name">United States</div>
+                        </div>
+                    </div>
+
+                    <!-- Event Panel -->
+                    <div class="event-panel" id="event-panel">
+                        <div class="event-title" id="event-title">Event Title</div>
+                        <div class="event-text" id="event-text">Event description goes here.</div>
+                        <div class="event-btns" id="event-buttons">
+                            <!-- Event buttons will be generated here -->
+                        </div>
+                    </div>
+
+                    <h3 style="margin-bottom: 1rem;">Actions</h3>
+                    <div class="actions-grid">
+                        <!-- Economy Actions -->
+                        <div class="action-btn" onclick="game.economyActions()">
+                            <div class="action-icon">💰</div>
+                            <div class="action-title">Economy</div>
+                            <div class="action-desc">Manage taxes, industry, and infrastructure</div>
+                        </div>
+
+                        <!-- Military Actions -->
+                        <div class="action-btn" onclick="game.militaryActions()">
+                            <div class="action-icon">⚔️</div>
+                            <div class="action-title">Military</div>
+                            <div class="action-desc">Recruit troops and build defenses</div>
+                        </div>
+
+                        <!-- Diplomacy Actions -->
+                        <div class="action-btn" onclick="game.diplomacyActions()">
+                            <div class="action-icon">🤝</div>
+                            <div class="action-title">Diplomacy</div>
+                            <div class="action-desc">Form alliances and trade agreements</div>
+                        </div>
+
+                        <!-- Technology Actions -->
+                        <div class="action-btn" onclick="game.techActions()">
+                            <div class="action-icon">🔬</div>
+                            <div class="action-title">Research</div>
+                            <div class="action-desc">Unlock new technologies</div>
+                        </div>
+
+                        <!-- End Turn -->
+                        <div class="action-btn" onclick="game.endTurn()" style="grid-column: 1 / -1; background: var(--secondary); color: white;">
+                            <div class="action-icon">⏭️</div>
+                            <div class="action-title">End Turn</div>
+                            <div class="action-desc">Advance to next year</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: World Status -->
+                <div class="panel">
+                    <h2>🌍 World Status</h2>
+                    <div id="world-status">
+                        <!-- World status will be updated here -->
+                    </div>
+
+                    <h3 style="margin-top: 1.5rem; margin-bottom: 1rem;">Recent Events</h3>
+                    <div id="event-log" style="max-height: 200px; overflow-y: auto; font-size: 0.9rem;">
+                        <!-- Events will be logged here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div class="modal" id="game-over-modal">
+        <div class="modal-content">
+            <h2 id="game-over-title">Game Over</h2>
+            <p id="game-over-message">You have conquered the world!</p>
+            <button class="btn" onclick="game.restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <!-- Alert Toast -->
+    <div class="alert" id="alert-toast"></div>
+
+    <script>
+        /**
+         * GLOBAL STRATEGY GAME
+         * A browser-based grand strategy simulation
+         */
+
+        // Game Configuration
+        const CONFIG = {
+            startingYear: 1936,
+            maxPopulation: 1000000000,
+            maxGDP: 1000000000000,
+            maxTreasury: 100000000000,
+            maxMilitary: 10000000,
+            turnTimer: 3000 // 3 seconds
+        };
+
+        // Country Data
+        const COUNTRIES = [
+            {
+                id: 'USA',
+                name: 'United States',
+                flag: '🇺🇸',
+                color: '#3498db',
+                startingStats: {
+                    population: 130000000,
+                    gdp: 100000000000,
+                    treasury: 50000000000,
+                    military: 2000000,
+                    stability: 0.8
+                },
+                bonuses: { economy: 1.2, military: 1.1 }
+            },
+            {
+                id: 'CHINA',
+                name: 'China',
+                flag: '🇨🇳',
+                color: '#e74c3c',
+                startingStats: {
+                    population: 500000000,
+                    gdp: 50000000000,
+                    treasury: 25000000000,
+                    military: 3000000,
+                    stability: 0.6
+                },
+                bonuses: { population: 1.5, military: 1.0 }
+            },
+            {
+                id: 'GERMANY',
+                name: 'Germany',
+                flag: '🇩🇪',
+                color: '#f1c40f',
+                startingStats: {
+                    population: 70000000,
+                    gdp: 80000000000,
+                    treasury: 40000000000,
+                    military: 1500000,
+                    stability: 0.7
+                },
+                bonuses: { industry: 1.3, military: 1.2 }
+            },
+            {
+                id: 'JAPAN',
+                name: 'Japan',
+                flag: '🇯🇵',
+                color: '#e67e22',
+                startingStats: {
+                    population: 75000000,
+                    gdp: 60000000000,
+                    treasury: 30000000000,
+                    military: 1200000,
+                    stability: 0.65
+                },
+                bonuses: { technology: 1.2, navy: 1.3 }
+            },
+            {
+                id: 'RUSSIA',
+                name: 'Russia',
+                flag: '🇷🇺',
+                color: '#95a5a6',
+                startingStats: {
+                    population: 170000000,
+                    gdp: 70000000000,
+                    treasury: 35000000000,
+                    military: 2500000,
+                    stability: 0.5
+                },
+                bonuses: { resources: 1.4, military: 1.1 }
+            },
+            {
+                id: 'INDIA',
+                name: 'India',
+                flag: '🇮🇳',
+                color: '#27ae60',
+                startingStats: {
+                    population: 400000000,
+                    gdp: 40000000000,
+                    treasury: 20000000000,
+                    military: 1000000,
+                    stability: 0.4
+                },
+                bonuses: { population: 1.8, labor: 1.2 }
+            },
+            {
+                id: 'UK',
+                name: 'United Kingdom',
+                flag: '🇬🇧',
+                color: '#9b59b6',
+                startingStats: {
+                    population: 45000000,
+                    gdp: 70000000000,
+                    treasury: 35000000000,
+                    military: 1000000,
+                    stability: 0.85
+                },
+                bonuses: { navy: 1.4, diplomacy: 1.2 }
+            },
+            {
+                id: 'FRANCE',
+                name: 'France',
+                flag: '🇫🇷',
+                color: '#34495e',
+                startingStats: {
+                    population: 40000000,
+                    gdp: 60000000000,
+                    treasury: 30000000000,
+                    military: 1200000,
+                    stability: 0.75
+                },
+                bonuses: { culture: 1.3, diplomacy: 1.1 }
+            }
+        ];
+
+        // Game Class
+        class GlobalStrategyGame {
+            constructor() {
+                this.currentCountry = null;
+                this.year = CONFIG.startingYear;
+                this.isGameOver = false;
+                this.eventLog = [];
+                this.turnTimer = null;
+                this.selectedAction = null;
+                
+                this.init();
+            }
+
+            init() {
+                this.renderCountrySelection();
+                this.setupEventListeners();
+            }
+
+            renderCountrySelection() {
+                const grid = document.getElementById('country-grid');
+                grid.innerHTML = '';
+
+                COUNTRIES.forEach(country => {
+                    const card = document.createElement('div');
+                    card.className = 'country-card';
+                    card.onclick = () => this.selectCountry(country);
+                    
+                    card.innerHTML = `
+                        <div class="country-flag">${country.flag}</div>
+                        <div class="country-name">${country.name}</div>
+                        <div class="country-stats">
+                            <div><span class="stat-label">Population:</span> ${this.formatNumber(country.startingStats.population)}</div>
+                            <div><span class="stat-label">GDP:</span> $${this.formatNumber(country.startingStats.gdp / 1000000000)}B</div>
+                            <div><span class="stat-label">Military:</span> ${this.formatNumber(country.startingStats.military)}</div>
+                            <div><span class="stat-label">Stability:</span> ${(country.startingStats.stability * 100).toFixed(0)}%</div>
+                        </div>
+                    `;
+                    
+                    grid.appendChild(card);
+                });
+            }
+
+            selectCountry(country) {
+                // Remove previous selection
+                document.querySelectorAll('.country-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+
+                // Add selection
+                event.currentTarget.classList.add('selected');
+                document.getElementById('start-game-btn').disabled = false;
+                this.currentCountry = { ...country };
+                
+                // Add bonuses to starting stats
+                this.currentCountry.stats = { ...country.startingStats };
+                this.currentCountry.stats.gdp *= (country.bonuses.economy || 1);
+                this.currentCountry.stats.military *= (country.bonuses.military || 1);
+                this.currentCountry.stats.population *= (country.bonuses.population || 1);
+            }
+
+            startGame() {
+                if (!this.currentCountry) return;
+
+                document.getElementById('country-selection').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'block';
+                
+                this.updateUI();
+                this.startTurnTimer();
+            }
+
+            setupEventListeners() {
+                document.getElementById('start-game-btn').onclick = () => this.startGame();
+            }
+
+            startTurnTimer() {
+                let timeLeft = CONFIG.turnTimer / 1000;
+                const timerElement = document.getElementById('next-turn-timer');
+
+                const updateTimer = () => {
+                    timeLeft -= 0.1;
+                    timerElement.textContent = timeLeft.toFixed(1) + 's';
+                    
+                    if (timeLeft <= 0) {
+                        this.endTurn();
+                    }
+                };
+
+                if (this.turnTimer) clearInterval(this.turnTimer);
+                this.turnTimer = setInterval(updateTimer, 100);
+            }
+
+            endTurn() {
+                if (this.isGameOver) return;
+
+                this.year++;
+                this.processEconomy();
+                this.processMilitary();
+                this.processWorldEvents();
+                this.checkGameOver();
+                this.updateUI();
+                this.startTurnTimer();
+                
+                this.logEvent(`Year ${this.year}: Turn completed`);
+            }
+
+            processEconomy() {
+                const stats = this.currentCountry.stats;
+                
+                // GDP Growth
+                const growthRate = 0.03 + (stats.stability * 0.02); // 3-5% growth
+                stats.gdp *= (1 + growthRate);
+                
+                // Tax Revenue
+                const taxRevenue = stats.gdp * 0.2;
+                stats.treasury += taxRevenue;
+                
+                // Military Spending
+                const militaryCost = stats.military * 1000;
+                stats.treasury -= militaryCost;
+                
+                // Infrastructure Investment
+                stats.gdp *= 1.01; // Small boost from infrastructure
+                
+                // Population Growth
+                stats.population *= 1.015; // 1.5% growth
+                
+                // Stability changes based on economic performance
+                if (stats.treasury < 0) {
+                    stats.stability -= 0.05;
+                    this.logEvent("Economic crisis! Stability decreased.");
+                } else {
+                    stats.stability += 0.01;
+                }
+            }
+
+            processMilitary() {
+                const stats = this.currentCountry.stats;
+                
+                // Military maintenance cost is already handled in economy
+                // Military growth through recruitment
+                stats.military *= 1.02; // 2% growth
+            }
+
+            processWorldEvents() {
+                const roll = Math.random();
+                
+                if (roll < 0.1) {
+                    this.triggerEvent("Economic Boom", "Your economy is booming! GDP increased by 10%.", [
+                        { text: "Invest in Infrastructure", effect: () => this.currentCountry.stats.gdp *= 1.1 },
+                        { text: "Reduce Taxes", effect: () => this.currentCountry.stats.treasury *= 0.9 }
+                    ]);
+                } else if (roll < 0.2) {
+                    this.triggerEvent("Natural Disaster", "A natural disaster has struck your nation.", [
+                        { text: "Rebuild Infrastructure", effect: () => { this.currentCountry.stats.gdp *= 0.9; this.currentCountry.stats.treasury -= 10000000000; } },
+                        { text: "Seek International Aid", effect: () => { this.currentCountry.stats.treasury += 5000000000; this.currentCountry.stats.stability -= 0.05; } }
+                    ]);
+                } else if (roll < 0.25) {
+                    this.triggerEvent("Technological Breakthrough", "Your scientists have made a breakthrough!", [
+                        { text: "Invest in Research", effect: () => this.currentCountry.stats.gdp *= 1.05 },
+                        { text: "Military Application", effect: () => this.currentCountry.stats.military *= 1.1 }
+                    ]);
+                } else if (roll < 0.3) {
+                    this.triggerEvent("Political Unrest", "Protests are spreading across your nation.", [
+                        { text: "Increase Security", effect: () => { this.currentCountry.stats.military *= 1.05; this.currentCountry.stats.treasury -= 5000000000; } },
+                        { text: "Address Grievances", effect: () => { this.currentCountry.stats.stability += 0.1; this.currentCountry.stats.treasury -= 3000000000; } }
+                    ]);
+                }
+            }
+
+            triggerEvent(title, text, options) {
+                const panel = document.getElementById('event-panel');
+                const titleEl = document.getElementById('event-title');
+                const textEl = document.getElementById('event-text');
+                const buttonsEl = document.getElementById('event-buttons');
+
+                titleEl.textContent = title;
+                textEl.textContent = text;
+
+                buttonsEl.innerHTML = '';
+                options.forEach(option => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-primary';
+                    btn.textContent = option.text;
+                    btn.onclick = () => {
+                        option.effect();
+                        panel.style.display = 'none';
+                        this.updateUI();
+                    };
+                    buttonsEl.appendChild(btn);
+                });
+
+                panel.style.display = 'block';
+            }
+
+            checkGameOver() {
+                const stats = this.currentCountry.stats;
+                
+                if (stats.stability <= 0) {
+                    this.gameOver("Your nation has collapsed due to instability!");
+                } else if (stats.treasury < -100000000000) {
+                    this.gameOver("Your nation has gone bankrupt!");
+                } else if (stats.population > 2000000000) {
+                    this.gameOver("Congratulations! Your population has reached 2 billion!");
+                } else if (this.year > 2020) {
+                    this.gameOver("You have successfully guided your nation through the 20th century!");
+                }
+            }
+
+            gameOver(message) {
+                this.isGameOver = true;
+                if (this.turnTimer) clearInterval(this.turnTimer);
+                
+                const modal = document.getElementById('game-over-modal');
+                document.getElementById('game-over-message').textContent = message;
+                modal.style.display = 'flex';
+            }
+
+            restartGame() {
+                document.getElementById('game-over-modal').style.display = 'none';
+                this.isGameOver = false;
+                this.year = CONFIG.startingYear;
+                this.eventLog = [];
+                document.getElementById('event-log').innerHTML = '';
+                document.getElementById('game-screen').style.display = 'none';
+                document.getElementById('country-selection').style.display = 'block';
+            }
+
+            // Action Methods
+            economyActions() {
+                const stats = this.currentCountry.stats;
+                const cost = 10000000000;
+                
+                if (stats.treasury >= cost) {
+                    stats.treasury -= cost;
+                    stats.gdp *= 1.1;
+                    stats.stability += 0.05;
+                    this.showToast("Investment successful! Economy boosted.");
+                } else {
+                    this.showToast("Not enough funds for investment.");
+                }
+                this.updateUI();
+            }
+
+            militaryActions() {
+                const stats = this.currentCountry.stats;
+                const cost = 5000000000;
+                
+                if (stats.treasury >= cost) {
+                    stats.treasury -= cost;
+                    stats.military += 100000;
+                    this.showToast("Military recruitment successful!");
+                } else {
+                    this.showToast("Not enough funds for military expansion.");
+                }
+                this.updateUI();
+            }
+
+            diplomacyActions() {
+                const stats = this.currentCountry.stats;
+                stats.stability += 0.03;
+                this.showToast("Diplomatic efforts improve stability.");
+                this.updateUI();
+            }
+
+            techActions() {
+                const stats = this.currentCountry.stats;
+                const cost = 15000000000;
+                
+                if (stats.treasury >= cost) {
+                    stats.treasury -= cost;
+                    stats.gdp *= 1.15;
+                    this.showToast("Technological advancement achieved!");
+                } else {
+                    this.showToast("Not enough funds for research.");
+                }
+                this.updateUI();
+            }
+
+            // UI Updates
+            updateUI() {
+                if (!this.currentCountry) return;
+
+                const stats = this.currentCountry.stats;
+                
+                // Update Header
+                document.getElementById('current-year').textContent = `Year: ${this.year}`;
+                document.getElementById('player-country-name').textContent = this.currentCountry.name;
+                
+                // Update Stats
+                document.getElementById('display-population').textContent = this.formatNumber(Math.floor(stats.population));
+                document.getElementById('display-gdp').textContent = '$' + (stats.gdp / 1000000000).toFixed(1) + 'B';
+                document.getElementById('display-treasury').textContent = '$' + (stats.treasury / 1000000000).toFixed(1) + 'B';
+                document.getElementById('display-military').textContent = this.formatNumber(Math.floor(stats.military));
+                
+                // Update Stability
+                const stabilityPercent = Math.max(0, Math.min(100, stats.stability * 100));
+                document.getElementById('stability-bar').style.width = stabilityPercent + '%';
+                
+                const indicator = document.getElementById('stability-indicator');
+                if (stats.stability > 0.7) {
+                    indicator.className = 'status-indicator';
+                } else if (stats.stability > 0.4) {
+                    indicator.className = 'status-indicator status-warning';
+                } else {
+                    indicator.className = 'status-indicator status-danger';
+                }
+
+                // Update World Status
+                this.updateWorldStatus();
+            }
+
+            updateWorldStatus() {
+                const container = document.getElementById('world-status');
+                const stats = this.currentCountry.stats;
+                
+                container.innerHTML = `
+                    <div style="margin-bottom: 1rem;">
+                        <strong>GDP Rank:</strong> Among world powers
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <strong>Military Strength:</strong> ${this.formatNumber(Math.floor(stats.military))}
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <strong>National Debt:</strong> $${(Math.max(0, -stats.treasury) / 1000000000).toFixed(1)}B
+                    </div>
+                    <div style="margin-bottom: 1rem;">
+                        <strong>Year Progress:</strong> ${(this.year - CONFIG.startingYear)} years elapsed
+                    </div>
+                `;
+            }
+
+            logEvent(message) {
+                this.eventLog.unshift(`${this.year}: ${message}`);
+                if (this.eventLog.length > 10) this.eventLog.pop();
+                
+                const logContainer = document.getElementById('event-log');
+                logContainer.innerHTML = this.eventLog.map(event => 
+                    `<div style="padding: 0.25rem 0; border-bottom: 1px solid #eee;">${event}</div>`
+                ).join('');
+            }
+
+            showToast(message) {
+                const toast = document.getElementById('alert-toast');
+                toast.textContent = message;
+                toast.style.display = 'block';
+                
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 2000);
+            }
+
+            formatNumber(num) {
+                if (num >= 1000000000) return (num / 1000000000).toFixed(1) + 'B';
+                if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+                if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+                return num.toString();
+            }
+        }
+
+        // Initialize Game
+        const game = new GlobalStrategyGame();
+    </script>
+</body>
+</html>
